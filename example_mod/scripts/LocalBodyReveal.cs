@@ -1,0 +1,145 @@
+using System.Collections.Generic;
+using Godot;
+
+public partial class LocalBodyReveal : Node
+{
+	public const uint BodyLayer = 1u << 19;
+
+	private const int ReapplyInterval = 15;
+
+	private readonly List<GeometryInstance3D> _parts = new List<GeometryInstance3D>();
+	private Player _player;
+	private Camera3D _masked;
+	private int _frame;
+
+	public override void _Ready()
+	{
+		ProcessPriority = 400;
+	}
+
+	public override void _ExitTree()
+	{
+		Restore();
+	}
+
+	public override void _Process(double delta)
+	{
+		Player local = Player.LocalPlayer;
+		if (local != _player)
+		{
+			Restore();
+			_player = GodotObject.IsInstanceValid(local) ? local : null;
+			Collect();
+		}
+
+		if (_player == null)
+		{
+			return;
+		}
+
+		if (_frame++ % ReapplyInterval == 0)
+		{
+			Apply();
+		}
+
+		MaskMainCamera();
+	}
+
+	private void Collect()
+	{
+		_parts.Clear();
+
+		if (_player == null)
+		{
+			return;
+		}
+
+		if (_player.NodesHiddenLocally != null)
+		{
+			foreach (Node3D node in _player.NodesHiddenLocally)
+			{
+				if (node is GeometryInstance3D geometry)
+				{
+					_parts.Add(geometry);
+				}
+			}
+		}
+
+		CollectHat(_player.HatSlot);
+
+		GD.Print($"[MirrorInLobby] revealing {_parts.Count} local body parts on layer 20");
+	}
+
+	private void CollectHat(Node node)
+	{
+		if (!GodotObject.IsInstanceValid(node))
+		{
+			return;
+		}
+
+		if (node is GeometryInstance3D geometry)
+		{
+			_parts.Add(geometry);
+		}
+
+		foreach (Node child in node.GetChildren())
+		{
+			CollectHat(child);
+		}
+	}
+
+	private void Apply()
+	{
+		for (int i = _parts.Count - 1; i >= 0; i--)
+		{
+			GeometryInstance3D part = _parts[i];
+			if (!GodotObject.IsInstanceValid(part))
+			{
+				_parts.RemoveAt(i);
+				continue;
+			}
+
+			part.CastShadow = GeometryInstance3D.ShadowCastingSetting.On;
+			part.Layers = BodyLayer;
+		}
+	}
+
+	private void MaskMainCamera()
+	{
+		Camera3D camera = GetViewport().GetCamera3D();
+
+		if (camera != _masked)
+		{
+			if (GodotObject.IsInstanceValid(_masked))
+			{
+				_masked.CullMask |= BodyLayer;
+			}
+			_masked = camera;
+		}
+
+		if (GodotObject.IsInstanceValid(camera))
+		{
+			camera.CullMask &= ~BodyLayer;
+		}
+	}
+
+	private void Restore()
+	{
+		foreach (GeometryInstance3D part in _parts)
+		{
+			if (GodotObject.IsInstanceValid(part))
+			{
+				part.CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly;
+				part.Layers = 1;
+			}
+		}
+		_parts.Clear();
+
+		if (GodotObject.IsInstanceValid(_masked))
+		{
+			_masked.CullMask |= BodyLayer;
+		}
+		_masked = null;
+		_player = null;
+	}
+}
