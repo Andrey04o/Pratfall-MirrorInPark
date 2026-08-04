@@ -4,7 +4,7 @@ public partial class Mirror3D : Node3D
 {
 	private const string ShaderCode = @"
 shader_type spatial;
-render_mode unshaded, cull_disabled;
+render_mode unshaded, cull_disabled, fog_disabled;
 
 uniform vec4 color : source_color;
 uniform vec2 uv_scale = vec2(1.0);
@@ -26,7 +26,7 @@ void fragment() {
 	private const float NearEpsilon = 0.001f;
 
 	private Vector2 _size = new Vector2(1.6f, 2.2f);
-	private Color _color = new Color(0.9f, 0.97f, 0.94f);
+	private Color _color = Colors.White;
 
 	private SubViewport _viewport;
 	private Camera3D _camera;
@@ -36,6 +36,7 @@ void fragment() {
 	private ShaderMaterial _material;
 	private QuadMesh _mesh;
 	private Camera3D _granted;
+	private Godot.Environment _environmentSource;
 	private float _sinceUpdate;
 	private bool _dirty = true;
 	private bool _logged;
@@ -145,8 +146,36 @@ void fragment() {
 		}
 
 		GrantQuadLayer(player);
+		SyncEnvironment(player);
 		MatchResolution();
 		PlaceCamera(player);
+	}
+
+	private void SyncEnvironment(Camera3D player)
+	{
+		Godot.Environment source = player.Environment ?? GetWorld3D().Environment;
+		if (source == _environmentSource)
+		{
+			return;
+		}
+
+		_environmentSource = source;
+
+		if (source == null)
+		{
+			_camera.Environment = null;
+			return;
+		}
+
+		Godot.Environment copy = (Godot.Environment)source.Duplicate(true);
+		copy.TonemapMode = Godot.Environment.ToneMapper.Linear;
+		copy.TonemapExposure = 1f;
+		copy.TonemapWhite = 1f;
+		copy.AdjustmentEnabled = false;
+		_camera.Environment = copy;
+
+		GD.Print($"[MirrorInLobby] mirror environment neutralised (source tonemap {source.TonemapMode}, "
+			+ $"exposure {source.TonemapExposure:F2}, adjustments {source.AdjustmentEnabled})");
 	}
 
 	private void GrantQuadLayer(Camera3D player)
