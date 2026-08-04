@@ -6,6 +6,8 @@ public partial class MirrorPlacer : Node
 	private const string LobbyName = "hub";
 	private const string SavePath = "user://mirror_in_lobby.cfg";
 
+	private static readonly bool DebugKeys = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "--mirror-debug") >= 0;
+
 	private const float MoveSpeed = 0.6f;
 	private const float TurnSpeed = 0.9f;
 	private const float SizeSpeed = 0.6f;
@@ -25,7 +27,9 @@ public partial class MirrorPlacer : Node
 	{
 		ProcessPriority = 500;
 		Load();
-		GD.Print("[MirrorInLobby] placer ready, numpad 0 spawns the mirror in front of you");
+		GD.Print(DebugKeys
+			? "[MirrorInLobby] placer ready, numpad 0 spawns the mirror in front of you"
+			: "[MirrorInLobby] placer ready (launch with --mirror-debug for placement keys)");
 	}
 
 	public override void _ExitTree()
@@ -160,6 +164,11 @@ public partial class MirrorPlacer : Node
 
 	private void HandleKeys(float delta)
 	{
+		if (!DebugKeys)
+		{
+			return;
+		}
+
 		bool snap = Input.IsPhysicalKeyPressed(Key.Kp0) || Input.IsPhysicalKeyPressed(Key.Key0);
 		if (snap && !_snapHeld)
 		{
