@@ -118,10 +118,52 @@ public partial class LocalBodyReveal : Node
 			_masked = camera;
 		}
 
-		if (GodotObject.IsInstanceValid(camera))
+		if (!GodotObject.IsInstanceValid(camera))
+		{
+			return;
+		}
+
+		if (IsFirstPerson(camera))
 		{
 			camera.CullMask &= ~BodyLayer;
 		}
+		else
+		{
+			camera.CullMask |= BodyLayer;
+		}
+	}
+
+	private bool IsFirstPerson(Camera3D camera)
+	{
+		if (!GodotObject.IsInstanceValid(_player))
+		{
+			return false;
+		}
+
+		if (IsThirdPerson())
+		{
+			return false;
+		}
+
+		FirstPersonMovementComponent movement = _player.FirstPersonMovementComponent;
+		if (movement != null && camera == movement.Camera)
+		{
+			return true;
+		}
+
+		return camera.IsInsideTree() && _player.IsAncestorOf(camera);
+	}
+
+	private bool IsThirdPerson()
+	{
+		CharacterEditorUIController editor = CharacterEditorUIController.Instance;
+		if (GodotObject.IsInstanceValid(editor) && editor.IsVisible())
+		{
+			return true;
+		}
+
+		PlayerSpectateOnDeathComponent spectate = _player.PlayerSpectateOnDeathComponent;
+		return spectate != null && GodotObject.IsInstanceValid(spectate.SpectatorCamera);
 	}
 
 	private void Restore()

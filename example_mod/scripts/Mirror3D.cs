@@ -19,6 +19,7 @@ void fragment() {
 ";
 
 	public const uint QuadLayer = 1u << 18;
+	public const uint VrUiLayer = 1u << 17;
 
 	private const int MaxResolution = 2048;
 	private const float ColliderDepth = 0.6f;
@@ -75,7 +76,7 @@ void fragment() {
 		{
 			Name = "MirrorCamera",
 			KeepAspect = Camera3D.KeepAspectEnum.Width,
-			CullMask = 0xFFFFF & ~QuadLayer
+			CullMask = 0xFFFFF & ~QuadLayer & ~VrUiLayer
 		};
 		_viewport.AddChild(_camera);
 		_camera.MakeCurrent();
@@ -206,7 +207,7 @@ void fragment() {
 
 	private void MatchResolution()
 	{
-		Vector2 screen = GetViewport().GetVisibleRect().Size;
+		Vector2 screen = GetViewport().GetVisibleRect().Size * MirrorSettings.ResolutionScale;
 		Vector2I wanted = new Vector2I(
 			Mathf.Clamp((int)screen.X, 1, MaxResolution),
 			Mathf.Clamp((int)screen.Y, 1, MaxResolution));

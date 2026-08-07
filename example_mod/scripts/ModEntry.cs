@@ -5,6 +5,7 @@ public static class ModEntry
 {
 	private static MirrorPlacer _placer;
 	private static LocalBodyReveal _reveal;
+	private static MirrorConfigLink _configLink;
 
 	public static void ModInit()
 	{
@@ -23,6 +24,10 @@ public static class ModEntry
 
 			_reveal = new LocalBodyReveal { Name = "LocalBodyReveal" };
 			Game.RootNode.AddChild(_reveal);
+
+			_configLink = new MirrorConfigLink { Name = "MirrorConfigLink" };
+			_configLink.Setup(_placer);
+			Game.RootNode.AddChild(_configLink);
 		}
 		catch (Exception e)
 		{
@@ -45,6 +50,12 @@ public static class ModEntry
 				_reveal.QueueFree();
 			}
 			_reveal = null;
+
+			if (GodotObject.IsInstanceValid(_configLink))
+			{
+				_configLink.QueueFree();
+			}
+			_configLink = null;
 
 			GD.Print("[MirrorInLobby] unloaded");
 		}

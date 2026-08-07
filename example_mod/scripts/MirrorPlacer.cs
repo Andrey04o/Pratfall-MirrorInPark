@@ -14,18 +14,29 @@ public partial class MirrorPlacer : Node
 
 	private Mirror3D _mirror;
 	private Node3D _level;
-	private Vector3 _position;
-	private float _yaw;
-	private Vector2 _size = new Vector2(1.6f, 2.2f);
+	private Vector3 _position = new Vector3(3.5937746f, 3.445731f, 8.947283f);
+	private float _yaw = -0.005055666f;
+	private Vector2 _size = new Vector2(6.0962305f, 2.7948763f);
 	private bool _placed;
-	private bool _loaded;
+	private bool _loaded = true;
 	private bool _snapHeld;
 	private bool _printHeld;
 	private bool _sawManager;
 
+	public void ApplyConfig()
+	{
+		MirrorSettings.Save();
+
+		if (GodotObject.IsInstanceValid(_mirror))
+		{
+			_mirror.Visible = MirrorSettings.Visible && _placed;
+		}
+	}
+
 	public override void _Ready()
 	{
 		ProcessPriority = 500;
+		MirrorSettings.Load();
 		Load();
 		GD.Print(DebugKeys
 			? "[MirrorInLobby] placer ready, numpad 0 spawns the mirror in front of you"
@@ -129,6 +140,7 @@ public partial class MirrorPlacer : Node
 		{
 			_placed = true;
 			Apply();
+			_mirror.Visible = MirrorSettings.Visible;
 			GD.Print($"[MirrorInLobby] mirror restored at {_position} yaw {Mathf.RadToDeg(_yaw):F1}");
 		}
 		else
