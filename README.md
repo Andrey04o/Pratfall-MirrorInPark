@@ -1,177 +1,67 @@
-# Pratfall Example Mod
+# Mirror in Lobby
 
-Official example mod for Pratfall.
+A real-time mirror in the Pratfall hub, so you can actually look at the character you just spent ten minutes dressing up.
 
-This repository demonstrates:
-- Mod folder structure
-- `manifest.json`
-- Godot `.pck` packaging
-- C# mod entrypoints
-- Scene loading
+The reflection is a true planar mirror — a second camera behind the mirror plane, rendered at your screen resolution and sampled in screen space — so it stays sharp when you walk up to it instead of pixelating like a fixed-size render target would.
 
-Current engine version: Godot 4.6.1 .NET
+In first person the game hides your own body. This mod reveals it while you are in front of the mirror, and puts it back afterwards.
 
-Join our Discord to ask questions, discuss modding, share your creations or get help from the community and developers.
+# Install
 
-[![Join our Discord](https://img.shields.io/badge/Discord-Join%20Server-5865F2?logo=discord&logoColor=white)](https://discord.gg/b9EvyJKd97)
-
----
-
-# Mod Folder Structure
-
-Mods must be placed in:
+Subscribe on the Steam Workshop, or drop the mod folder into:
 
 ```text
-GameFolder/mods/<modname>
-```
-
-Example:
-
-```text
-GameFolder/mods/example_mod
-```
-
-Your mod folder should look like this:
-
-```text
-example_mod/
+Pratfall/mods/mirror_in_lobby/
 ├── manifest.json
-├── Mod.pck
-└── Mod.dll
+└── MirrorInLobby.dll
 ```
 
----
+The mirror appears in the hub on its own. Nothing to configure to get started.
 
-# manifest.json
+# Settings
 
-Every mod requires a `manifest.json`.
+With [Universal Mod Config Menu](https://steamcommunity.com/sharedfiles/filedetails/?id=3768245118) installed, press **F6** and pick **Mirror in Lobby**:
 
-Example:
+| Setting | What it does |
+| --- | --- |
+| Resolution scale | The mirror renders at your screen resolution times this. Lower is faster and blurrier. |
+| Show the mirror | Hides it without uninstalling. |
 
-```json
-{
-  "Name": "Example Mod",
-  "Version": "1.0.0",
-  "Description": "My description",
-  "Author": "My name",
-  "PackageName": "ExampleMod.pck",
-  "Assembly": "ExampleMod.dll",
-  "AutoLoad": false
-}
+Settings apply immediately and are saved to `%APPDATA%/Pratfall/mirror_in_lobby_config.cfg`.
+
+The mod works fine without the config menu — it simply uses the defaults.
+
+# Moving the mirror
+
+Launch with `--mirror-debug` to place it yourself:
+
+| Key | Action |
+| --- | --- |
+| Numpad 0 | Drop the mirror in front of you |
+| Numpad 8 / 2 / 4 / 6 | Move it |
+| Numpad 1 / 3 | Rotate it |
+| Numpad + / − | Taller / shorter |
+| Numpad * / / | Wider / narrower |
+| Numpad 5 | Save |
+
+The placement is written to `%APPDATA%/Pratfall/mirror_in_lobby.cfg` and reloaded on the next launch.
+
+# Building from source
+
+Requires the [.NET SDK](https://dotnet.microsoft.com/download) 8.0 or newer and Pratfall installed — the build references the game's assembly.
+
+```sh
+git clone https://github.com/Andrey04o/MirrorInLobby.git
+cd MirrorInLobby
+./deploy.ps1
 ```
 
----
+`deploy.ps1` builds the project and copies the DLL and manifest into `mods/mirror_in_lobby/`. Pass `-GameDir` if Pratfall is not at the default Steam path.
 
-# Godot Assets (.pck)
+# Notes
 
-Mods can include Godot assets and scenes using a `.pck` package.
+Godot cannot do oblique near-plane projection, so the reflection camera uses `set_frustum` with the near plane on the mirror surface and the frustum window narrowed to the part of the mirror currently on screen. That clips exactly, keeps texel density tied to the screen rather than the mirror's world size, and self-corrects as you walk away.
 
-The package must contain:
-- a folder with the same name as the mod folder (e.g. example_mod in this case)
-- a `root.tscn` scene inside that folder
+# See also
 
-Example:
-
-```text
-example_mod/
-└── root.tscn
-```
-
-The `root.tscn` scene will automatically be added by the game when the mod loads.
-
-## Exporting a .pck
-
-You can export `.pck` files directly from Godot.
-
-See the official Godot documentation:
-
-https://docs.godotengine.org/en/stable/tutorials/export/exporting_pcks.html
-
-The exported package should be named:
-
-```text
-Mod.pck
-```
-
-and placed inside your mod folder.
-
----
-
-# C# Modding
-
-Mods can include C# code using a `.dll` assembly.
-
-The game looks for a static class named:
-
-```csharp
-ModEntry
-```
-
-with the following functions:
-
-```csharp
-public static class ModEntry
-{
-    public static void ModInit()
-    {
-    }
-
-    public static void ModDestroy()
-    {
-    }
-}
-```
-
-The compiled assembly should be named:
-
-```text
-Mod.dll
-```
-
-and placed inside your mod folder.
-
-After exporting the mod, the compiled `.dll` (e.g. `Mod.dll`) can be found in the project under `.godot/mono/temp/bin`.
-
-## ModInit()
-
-Called when the mod loads.
-
-Use this to:
-- initialize systems
-- register content
-- set up hooks/events
-
-## ModDestroy()
-
-Called when the mod unloads or the game closes.
-
-Use this to:
-- clean up resources
-- unregister events
-- stop background tasks
-
----
-
-# Command Line Arguments
-
-The game supports the following command line arguments for mod management:
-
-```text
---qh-disable-mod-ui
-```
-
-Hides the mod UI button in the main menu.
-
-```text
---qh-skip-mods
-```
-
-Skips loading all mods at game startup.
-
-These can be useful for debugging, testing vanilla behavior or running the game in a clean state.
-
----
-
-# Warning
-
-Mod unloading may cause issues with C# code if references are still held in memory (for example static events, singletons, or Godot objects). In some cases, assemblies cannot be fully unloaded until the application restarts.
+- [Pratfall VR](https://github.com/Andrey04o/PratfallVR) — roomscale VR for Pratfall. The mirror is excluded from the VR UI layers, so it reflects the world and not your wrist panels.
