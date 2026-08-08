@@ -8,7 +8,7 @@ public sealed class MirrorConfig
 	""subtitle"": ""Settings apply immediately."",
 	""sections"": [{
 		""id"": ""mirror"",
-		""title"": ""Lobby mirror"",
+		""title"": ""Park mirror"",
 		""description"": ""The mirror renders at your screen resolution times this scale."",
 		""fields"": [
 			{ ""id"": ""resolution"", ""type"": ""number"", ""label"": ""Resolution scale"",

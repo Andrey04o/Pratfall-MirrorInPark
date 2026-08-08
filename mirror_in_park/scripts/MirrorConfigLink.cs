@@ -3,7 +3,7 @@ using UniversalModConfigIntegration;
 
 public partial class MirrorConfigLink : Node
 {
-	private const string ModId = "andrey04o.mirror-in-lobby";
+	private const string ModId = "andrey04o.mirror-in-park";
 	private const float RetrySeconds = 2f;
 
 	private UniversalConfigRegistration _registration;
@@ -14,7 +14,7 @@ public partial class MirrorConfigLink : Node
 	{
 		_registration = new UniversalConfigRegistration(
 			ModId,
-			"Mirror in Lobby",
+			"Mirror in Park",
 			"1.0.0",
 			"A full length mirror in the hub so you can see your character.",
 			new MirrorConfig(placer));
@@ -37,14 +37,14 @@ public partial class MirrorConfigLink : Node
 
 		if (_registration.TryRegister())
 		{
-			GD.Print("[MirrorInLobby] registered with Universal Mod Config Menu");
+			GD.Print("[MirrorInPark] registered with Universal Mod Config Menu");
 			return;
 		}
 
 		if (!_announced)
 		{
 			_announced = true;
-			GD.Print($"[MirrorInLobby] config menu not available ({_registration.LastError})");
+			GD.Print($"[MirrorInPark] config menu not available ({_registration.LastError})");
 		}
 	}
 

@@ -3,8 +3,8 @@ using Godot;
 
 public partial class MirrorPlacer : Node
 {
-	private const string LobbyName = "hub";
-	private const string SavePath = "user://mirror_in_lobby.cfg";
+	private const string ParkName = "hub";
+	private const string SavePath = "user://mirror_in_park.cfg";
 
 	private static readonly bool DebugKeys = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "--mirror-debug") >= 0;
 
@@ -23,6 +23,8 @@ public partial class MirrorPlacer : Node
 	private bool _printHeld;
 	private bool _sawManager;
 
+	public bool MirrorActive => GodotObject.IsInstanceValid(_mirror) && _mirror.Active;
+
 	public void ApplyConfig()
 	{
 		MirrorSettings.Save();
@@ -39,8 +41,8 @@ public partial class MirrorPlacer : Node
 		MirrorSettings.Load();
 		Load();
 		GD.Print(DebugKeys
-			? "[MirrorInLobby] placer ready, numpad 0 spawns the mirror in front of you"
-			: "[MirrorInLobby] placer ready (launch with --mirror-debug for placement keys)");
+			? "[MirrorInPark] placer ready, numpad 0 spawns the mirror in front of you"
+			: "[MirrorInPark] placer ready (launch with --mirror-debug for placement keys)");
 	}
 
 	public override void _ExitTree()
@@ -73,7 +75,7 @@ public partial class MirrorPlacer : Node
 		if (!_sawManager)
 		{
 			_sawManager = true;
-			GD.Print("[MirrorInLobby] level manager available");
+			GD.Print("[MirrorInPark] level manager available");
 		}
 
 		Node3D level = FindLevelRoot(manager);
@@ -90,15 +92,15 @@ public partial class MirrorPlacer : Node
 			return;
 		}
 
-		GD.Print($"[MirrorInLobby] level '{level.Name}' loaded (index {manager.CurrentLevelIndex})");
+		GD.Print($"[MirrorInPark] level '{level.Name}' loaded (index {manager.CurrentLevelIndex})");
 
-		if (level.Name.ToString().Contains(LobbyName, StringComparison.OrdinalIgnoreCase))
+		if (level.Name.ToString().Contains(ParkName, StringComparison.OrdinalIgnoreCase))
 		{
 			Spawn();
 		}
 		else
 		{
-			GD.Print($"[MirrorInLobby] not the lobby, skipping (expected a name containing '{LobbyName}')");
+			GD.Print($"[MirrorInPark] not the park, skipping (expected a name containing '{ParkName}')");
 		}
 	}
 
@@ -124,7 +126,7 @@ public partial class MirrorPlacer : Node
 	{
 		if (!GodotObject.IsInstanceValid(_level))
 		{
-			GD.Print("[MirrorInLobby] no level loaded, cannot spawn the mirror");
+			GD.Print("[MirrorInPark] no level loaded, cannot spawn the mirror");
 			return;
 		}
 
@@ -141,13 +143,13 @@ public partial class MirrorPlacer : Node
 			_placed = true;
 			Apply();
 			_mirror.Visible = MirrorSettings.Visible;
-			GD.Print($"[MirrorInLobby] mirror restored at {_position} yaw {Mathf.RadToDeg(_yaw):F1}");
+			GD.Print($"[MirrorInPark] mirror restored at {_position} yaw {Mathf.RadToDeg(_yaw):F1}");
 		}
 		else
 		{
 			_placed = false;
 			_mirror.Visible = false;
-			GD.Print("[MirrorInLobby] mirror created, waiting for the local player to place it");
+			GD.Print("[MirrorInPark] mirror created, waiting for the local player to place it");
 		}
 	}
 
@@ -171,7 +173,7 @@ public partial class MirrorPlacer : Node
 		_mirror.Visible = true;
 
 		Apply();
-		GD.Print($"[MirrorInLobby] mirror placed at {_position} yaw {Mathf.RadToDeg(_yaw):F1}");
+		GD.Print($"[MirrorInPark] mirror placed at {_position} yaw {Mathf.RadToDeg(_yaw):F1}");
 	}
 
 	private void HandleKeys(float delta)
@@ -224,7 +226,7 @@ public partial class MirrorPlacer : Node
 		if (print && !_printHeld)
 		{
 			Save();
-			GD.Print($"[MirrorInLobby] position {_position} yaw {Mathf.RadToDeg(_yaw):F1} size {_size}");
+			GD.Print($"[MirrorInPark] position {_position} yaw {Mathf.RadToDeg(_yaw):F1} size {_size}");
 		}
 		_printHeld = print;
 
@@ -245,7 +247,7 @@ public partial class MirrorPlacer : Node
 		config.SetValue("mirror", "size", _size);
 		config.Save(SavePath);
 		_loaded = true;
-		GD.Print($"[MirrorInLobby] saved to {ProjectSettings.GlobalizePath(SavePath)}");
+		GD.Print($"[MirrorInPark] saved to {ProjectSettings.GlobalizePath(SavePath)}");
 	}
 
 	private void Load()

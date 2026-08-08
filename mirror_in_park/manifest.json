@@ -1,0 +1,8 @@
+{
+  "Name": "Mirror In Park",
+  "Version": "1.0.0",
+  "Description": "Mirror for the park!",
+  "Author": "Andrey04o",
+  "Assembly": "MirrorInPark.dll",
+  "AutoLoad": true
+}

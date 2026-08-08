@@ -46,6 +46,8 @@ void fragment() {
 	public float FreezeDistance = 20f;
 	public float MaxFps = -1f;
 
+	public bool Active { get; private set; }
+
 	public Vector2 Size
 	{
 		get => _size;
@@ -102,11 +104,14 @@ void fragment() {
 
 	public override void _ExitTree()
 	{
+		Active = false;
 		RevokeQuadLayer();
 	}
 
 	public override void _Process(double delta)
 	{
+		Active = false;
+
 		if (!IsVisibleInTree())
 		{
 			return;
@@ -117,6 +122,8 @@ void fragment() {
 		{
 			return;
 		}
+
+		Active = GlobalPosition.DistanceTo(player.GlobalPosition) < FreezeDistance;
 
 		if (MaxFps > 0f)
 		{
@@ -129,7 +136,7 @@ void fragment() {
 			_sinceUpdate = 0f;
 		}
 
-		if (GlobalPosition.DistanceTo(player.GlobalPosition) >= FreezeDistance)
+		if (!Active)
 		{
 			_viewport.RenderTargetUpdateMode = SubViewport.UpdateMode.Disabled;
 			return;
@@ -175,7 +182,7 @@ void fragment() {
 		copy.AdjustmentEnabled = false;
 		_camera.Environment = copy;
 
-		GD.Print($"[MirrorInLobby] mirror environment neutralised (source tonemap {source.TonemapMode}, "
+		GD.Print($"[MirrorInPark] mirror environment neutralised (source tonemap {source.TonemapMode}, "
 			+ $"exposure {source.TonemapExposure:F2}, adjustments {source.AdjustmentEnabled})");
 	}
 
@@ -184,7 +191,7 @@ void fragment() {
 		if (!_logged)
 		{
 			_logged = true;
-			GD.Print($"[MirrorInLobby] player camera '{player.Name}' cull mask {player.CullMask}, quad layer {QuadLayer}");
+			GD.Print($"[MirrorInPark] player camera '{player.Name}' cull mask {player.CullMask}, quad layer {QuadLayer}");
 		}
 
 		if (player != _granted)

@@ -1,8 +1,0 @@
-{
-  "Name": "Mirror In Lobby",
-  "Version": "1.0.0",
-  "Description": "Mirror for the lobby!",
-  "Author": "Andrey04o",
-  "Assembly": "MirrorInLobby.dll",
-  "AutoLoad": true
-}

@@ -1,4 +1,4 @@
-# Mirror in Lobby
+# Mirror in Park
 
 A real-time mirror in the Pratfall park, so you can actually look at the character you just spent ten minutes dressing up.
 
@@ -14,7 +14,7 @@ The mirror appears in the park on its own.
 
 # Settings
 
-With [Universal Mod Config Menu](https://steamcommunity.com/sharedfiles/filedetails/?id=3768245118) installed, press **F6** and pick **Mirror in Lobby**:
+With [Universal Mod Config Menu](https://steamcommunity.com/sharedfiles/filedetails/?id=3768245118) installed, press **F6** and pick **Mirror in Park**:
 
 | Setting | What it does |
 | --- | --- |
@@ -34,19 +34,19 @@ Launch with `--mirror-debug` to place it yourself:
 | Numpad * / / | Wider / narrower |
 | Numpad 5 | Save |
 
-The placement is written to `%APPDATA%/Pratfall/mirror_in_lobby.cfg` and reloaded on the next launch.
+The placement is written to `%APPDATA%/Pratfall/mirror_in_park.cfg` and reloaded on the next launch.
 
 # Building from source
 
 Requires the [.NET SDK](https://dotnet.microsoft.com/download) 8.0 or newer and Pratfall installed — the build references the game's assembly.
 
 ```sh
-git clone https://github.com/Andrey04o/MirrorInLobby.git
-cd MirrorInLobby
+git clone https://github.com/Andrey04o/MirrorInPark.git
+cd MirrorInPark
 ./deploy.ps1
 ```
 
-`deploy.ps1` builds the project and copies the DLL and manifest into `mods/mirror_in_lobby/`. Pass `-GameDir` if Pratfall is not at the default Steam path.
+`deploy.ps1` builds the project and copies the DLL and manifest into `mods/mirror_in_park/`. Pass `-GameDir` if Pratfall is not at the default Steam path.
 
 # See also
 

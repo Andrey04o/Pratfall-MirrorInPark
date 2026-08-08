@@ -67,7 +67,7 @@ public partial class LocalBodyReveal : Node
 
 		CollectHat(_player.HatSlot);
 
-		GD.Print($"[MirrorInLobby] revealing {_parts.Count} local body parts on layer 20, "
+		GD.Print($"[MirrorInPark] revealing {_parts.Count} local body parts on layer 20, "
 			+ $"player collision layer {_player.CollisionLayer} mask {_player.CollisionMask}");
 	}
 

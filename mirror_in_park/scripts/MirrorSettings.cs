@@ -2,9 +2,9 @@ using Godot;
 
 public static class MirrorSettings
 {
-	private const string SavePath = "user://mirror_in_lobby_config.cfg";
+	private const string SavePath = "user://mirror_in_park_config.cfg";
 
-	public const float ResolutionScaleDefault = 1f;
+	public const float ResolutionScaleDefault = 0.25f;
 
 	public static float ResolutionScale = ResolutionScaleDefault;
 	public static bool Visible = true;
@@ -28,6 +28,6 @@ public static class MirrorSettings
 		ResolutionScale = Mathf.Clamp(config.GetValue("mirror", "resolution", ResolutionScale).AsSingle(), 0.25f, 2f);
 		Visible = config.GetValue("mirror", "visible", Visible).AsBool();
 
-		GD.Print($"[MirrorInLobby] config loaded, resolution {ResolutionScale:0.00}x visible {Visible}");
+		GD.Print($"[MirrorInPark] config loaded, resolution {ResolutionScale:0.00}x visible {Visible}");
 	}
 }

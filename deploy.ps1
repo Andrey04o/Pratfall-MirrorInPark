@@ -1,17 +1,17 @@
 param(
     [string]$Configuration = "Debug",
     [string]$GameDir = "C:\Program Files (x86)\Steam\steamapps\common\Pratfall",
-    [string]$ModName = "mirror_in_lobby"
+    [string]$ModName = "mirror_in_park"
 )
 
 $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
 
-dotnet build (Join-Path $root "MirrorInLobby.csproj") -c $Configuration
+dotnet build (Join-Path $root "MirrorInPark.csproj") -c $Configuration
 if ($LASTEXITCODE -ne 0) { throw "build failed" }
 
-$dll = Join-Path $root ".godot\mono\temp\bin\$Configuration\MirrorInLobby.dll"
-$manifest = Join-Path $root "mirror_in_lobby\manifest.json"
+$dll = Join-Path $root ".godot\mono\temp\bin\$Configuration\MirrorInPark.dll"
+$manifest = Join-Path $root "mirror_in_park\manifest.json"
 $target = Join-Path $GameDir "mods\$ModName"
 
 if (-not (Test-Path $dll)) { throw "missing build output: $dll" }
