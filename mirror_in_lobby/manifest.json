@@ -1,8 +1,8 @@
 {
   "Name": "Mirror In Lobby",
-  "Version": "0.0.1",
-  "Description": "Adds a real-time mirror to the lobby so players can look at themselves.",
-  "Author": "Andrey",
+  "Version": "1.0.0",
+  "Description": "Mirror for the lobby!",
+  "Author": "Andrey04o",
   "Assembly": "MirrorInLobby.dll",
   "AutoLoad": true
 }
