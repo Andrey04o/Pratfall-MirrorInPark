@@ -2,6 +2,8 @@
 
 A real-time mirror in the Pratfall park, so you can actually look at the character you just spent ten minutes dressing up.
 
+![The mirror in the park](https://github.com/Andrey04o/Pratfall-MirrorInPark/blob/main/.source/Screenshot.jpg?raw=true)
+
 # Install
 
 Subscribe on the Steam Workshop, or drop the mod folder into:
@@ -41,8 +43,8 @@ The placement is written to `%APPDATA%/Pratfall/mirror_in_park.cfg` and reloaded
 Requires the [.NET SDK](https://dotnet.microsoft.com/download) 8.0 or newer and Pratfall installed — the build references the game's assembly.
 
 ```sh
-git clone https://github.com/Andrey04o/MirrorInPark.git
-cd MirrorInPark
+git clone https://github.com/Andrey04o/Pratfall-MirrorInPark.git
+cd Pratfall-MirrorInPark
 ./deploy.ps1
 ```
 
