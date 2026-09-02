@@ -9,6 +9,7 @@ public partial class LocalBodyReveal : Node
 
 	private readonly List<GeometryInstance3D> _parts = new List<GeometryInstance3D>();
 	private Player _player;
+	private Node3D _hatSlot;
 	private Camera3D _masked;
 	private int _frame;
 
@@ -67,8 +68,40 @@ public partial class LocalBodyReveal : Node
 
 		CollectHat(_player.HatSlot);
 
+		if (_player.HatSlot != _hatSlot)
+		{
+			if (GodotObject.IsInstanceValid(_hatSlot))
+			{
+				_hatSlot.ChildEnteredTree -= OnHatChanged;
+			}
+
+			_hatSlot = _player.HatSlot;
+
+			if (GodotObject.IsInstanceValid(_hatSlot))
+			{
+				_hatSlot.ChildEnteredTree += OnHatChanged;
+			}
+		}
+
 		GD.Print($"[MirrorInPark] revealing {_parts.Count} local body parts on layer 20, "
 			+ $"player collision layer {_player.CollisionLayer} mask {_player.CollisionMask}");
+	}
+
+	private void OnHatChanged(Node child)
+	{
+		Callable.From(Recollect).CallDeferred();
+	}
+
+	private void Recollect()
+	{
+		if (!GodotObject.IsInstanceValid(_player))
+		{
+			return;
+		}
+
+		Collect();
+		Apply();
+		GD.Print("[MirrorInPark] hat changed, local body parts re-collected");
 	}
 
 	private void CollectHat(Node node)
@@ -177,6 +210,12 @@ public partial class LocalBodyReveal : Node
 			}
 		}
 		_parts.Clear();
+
+		if (GodotObject.IsInstanceValid(_hatSlot))
+		{
+			_hatSlot.ChildEnteredTree -= OnHatChanged;
+		}
+		_hatSlot = null;
 
 		if (GodotObject.IsInstanceValid(_masked))
 		{
