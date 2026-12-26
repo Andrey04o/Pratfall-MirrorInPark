@@ -8,6 +8,7 @@ public partial class LocalBodyReveal : Node
 	private const int ReapplyInterval = 15;
 
 	private readonly List<GeometryInstance3D> _parts = new List<GeometryInstance3D>();
+	private readonly HashSet<GeometryInstance3D> _shadowless = new HashSet<GeometryInstance3D>();
 	private Player _player;
 	private Node3D _hatSlot;
 	private Camera3D _masked;
@@ -30,6 +31,10 @@ public partial class LocalBodyReveal : Node
 		{
 			Restore();
 			_player = GodotObject.IsInstanceValid(local) ? local : null;
+			if (_player != null)
+			{
+				_player.OnNodesHiddenLocally += OnHiddenChanged;
+			}
 			Collect();
 		}
 
@@ -44,6 +49,11 @@ public partial class LocalBodyReveal : Node
 		}
 
 		MaskMainCamera();
+	}
+
+	private void OnHiddenChanged(bool hidden)
+	{
+		Callable.From(Apply).CallDeferred();
 	}
 
 	private void Collect()
@@ -62,6 +72,10 @@ public partial class LocalBodyReveal : Node
 				if (node is GeometryInstance3D geometry)
 				{
 					_parts.Add(geometry);
+					if (geometry.CastShadow == GeometryInstance3D.ShadowCastingSetting.Off)
+					{
+						_shadowless.Add(geometry);
+					}
 				}
 			}
 		}
@@ -83,7 +97,7 @@ public partial class LocalBodyReveal : Node
 			}
 		}
 
-		GD.Print($"[MirrorInPark] revealing {_parts.Count} local body parts on layer 20, "
+		GD.Print($"[MirrorInPark] revealing {_parts.Count} local body parts on layer 20 ({_shadowless.Count} hidden by visibility), "
 			+ $"player collision layer {_player.CollisionLayer} mask {_player.CollisionMask}");
 	}
 
@@ -133,7 +147,14 @@ public partial class LocalBodyReveal : Node
 				continue;
 			}
 
-			part.CastShadow = GeometryInstance3D.ShadowCastingSetting.On;
+			if (_shadowless.Contains(part))
+			{
+				part.Visible = true;
+			}
+			else
+			{
+				part.CastShadow = GeometryInstance3D.ShadowCastingSetting.On;
+			}
 			part.Layers = BodyLayer;
 		}
 	}
@@ -201,15 +222,32 @@ public partial class LocalBodyReveal : Node
 
 	private void Restore()
 	{
+		bool hidden = GodotObject.IsInstanceValid(_player) && _player.NodesHiddenLocallyVisiblity;
+
 		foreach (GeometryInstance3D part in _parts)
 		{
-			if (GodotObject.IsInstanceValid(part))
+			if (!GodotObject.IsInstanceValid(part))
+			{
+				continue;
+			}
+
+			if (_shadowless.Contains(part))
+			{
+				part.Visible = !hidden;
+			}
+			else
 			{
 				part.CastShadow = GeometryInstance3D.ShadowCastingSetting.ShadowsOnly;
-				part.Layers = 1;
 			}
+			part.Layers = 1;
 		}
 		_parts.Clear();
+		_shadowless.Clear();
+
+		if (GodotObject.IsInstanceValid(_player))
+		{
+			_player.OnNodesHiddenLocally -= OnHiddenChanged;
+		}
 
 		if (GodotObject.IsInstanceValid(_hatSlot))
 		{

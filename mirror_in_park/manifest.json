@@ -1,7 +1,7 @@
 {
   "Name": "Mirror In Park",
-  "Version": "1.0.1",
-  "Description": "Mirror for the park!\n\nNow you can truly spend your time in the PARK, at last. VRChat users have been waiting for this for so long!\n\nThis mod supports integration with the \"Universal Mod Config Menu\"",
+  "Version": "1.0.2",
+  "Description": "Mirror for the park!\n\nNow you can truly spend your time in the PARK, at last. VRChat users have been waiting for this for so long!\n\nThis mod supports integration with the \"Universal Mod Config Menu\"\n\nCheck out my other mods:\nPratfall VR - https://steamcommunity.com/sharedfiles/filedetails/?id=3780065234\nPaint Yourself - https://steamcommunity.com/sharedfiles/filedetails/?id=3794695782",
   "Author": "Andrey04o",
   "Assembly": "MirrorInPark.dll",
   "AutoLoad": false
